@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Info
+{% endblock %}
+
+{% block main %}
+    <h2>{{ course.name }}</h2>
+    <div class="mb-3">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="container mt-2">
+            {% for message in messages %}
+                <div class="alert alert-primary" role="alert">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+        <table class="table">
+            <tbody>
+                <tr><th>Teacher</th><td>{{ course.teacher }}</td></tr>
+                <tr><th>Semester</th><td>{{ course.semester }}</td></tr>
+                <tr><th>Year</th><td>{{ course.year }}</td></tr>
+                <tr><th>Credits</th><td>{{ course.credits }}</td></tr>
+                <tr><th>Difficulty</th><td>{{ course.difficulty }}</td></tr>
+            </tbody>
+        </table>
+
+        <h4>Schedule</h4>
+        <table class="table">
+            <thead>
+                <tr><th>Day</th><th>Period</th><th>Classroom</th></tr>
+            </thead>
+            <tbody>
+                {% for m in meetings %}
+                <tr>
+                    <td>{{ m.day }}</td>
+                    <td>{{ m.period }}</td>
+                    <td>{{ m.classroom }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

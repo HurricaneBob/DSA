@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Search
+{% endblock %}
+
+{% block main %}
+    <h2>Search classes</h2>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="container mt-2">
+        {% for message in messages %}
+            <div class="alert alert-primary" role="alert">{{ message }}</div>
+        {% endfor %}
+        </div>
+    {% endif %}
+    {% endwith %}
+    <form action="/search" method="post" class="d-flex align-items-center flex-wrap gap-2">
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="filterDropdown"
+                data-bs-toggle="dropdown" aria-expanded="false">Filters
+        </button>
+        <ul class="dropdown-menu p-3" aria-labelledby="filterDropdown" style="min-width: 220px;">
+            <li class="mb-2">
+                <label for="period" class="form-label mb-1">Period</label>
+                <select id="period" name="period" class="form-select">
+                    <option value="0" disabled selected>Select period</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                </select>
+            </li>
+            <li class="mb-2">
+                <label for="year" class="form-label mb-1">Year</label>
+                <select id="year" name="year" class="form-select">
+                    <option value="0" disabled selected>Select year</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+            </li>
+            <li>
+                <label for="semester" class="form-label mb-1">Semester</label>
+                <select id="semester" name="semester" class="form-select">
+                    <option value="" disabled selected>Select semester</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Summer">Summer</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Winter">Winter</option>
+                </select>
+            </li>
+        </ul>
+    </div>
+    <input autocomplete="off" autofocus class="form-control" style="width: auto;"
+           name="course" placeholder="Search Classes" type="text">
+    <input autocomplete="off" class="form-control" style="width: auto;"
+           name="teacher" placeholder="Search Teacher" type="text">
+    <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    {% if classes %}
+<form action="/add" method="post" id="add-form">
+    <table class="table">
+        <tbody>
+            {% for c in classes %}
+            <tr class="clickable-row"
+                data-name="{{ c.name }}"
+                data-teacher="{{ c.teacher }}"
+                data-semester="{{ c.semester }}"
+                data-year="{{ c.year }}"
+                data-day="{{ c.day }}"
+                data-period="{{ c.period }}">
+                <td class="text-start">{{ c.name }}</td>
+                <td class="text-end">Teacher: {{ c.teacher }}</td>
+                <td class="text-end">Semester: {{ c.semester }}</td>
+                <td class="text-end">Year: {{ c.year }}</td>
+                <td class="text-end">Day of the week: {{ c.day }}</td>
+                <td class="text-end">Period: {{ c.period }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <input type="hidden" name="name" id="selected-name">
+
+    <button class="btn btn-primary" type="submit" id="add-btn" disabled>Add course</button>
+</form>
+{% else %}
+    <h3>No results found!</h3>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const rows = document.querySelectorAll("tr.clickable-row");
+    const addBtn = document.getElementById("add-btn");
+    const selectedNameInput = document.getElementById("selected-name");
+
+    rows.forEach(row => {
+        row.addEventListener("click", () => {
+            // Highlight the clicked row, un-highlight the rest
+            rows.forEach(r => r.classList.remove("table-active"));
+            row.classList.add("table-active");
+
+            // Only the name needs to travel to /add — the backend
+            // re-fetches teacher/day/period/etc. from the classes table
+            selectedNameInput.value = row.dataset.name;
+
+            addBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}
